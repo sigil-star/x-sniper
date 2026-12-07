@@ -8,7 +8,7 @@ made by loopy · [vain.bio/1](https://vain.bio/1) · [x.com/s_xists](https://x.c
 
 ## Download
 
-From the [latest release](../../releases/latest):
+From [dsk.wtf/xsniper](https://dsk.wtf/xsniper) or the [latest release](../../releases/latest):
 
 | file | what it is |
 |---|---|
@@ -107,7 +107,7 @@ app/        desktop app (Tauri): src-tauri/ is the Rust side, ui/ the window
 cli/        terminal version and its launchers
 wordlists/  the name lists both versions read
 tools/      list builder and release packaging
-site/       download page
+site/       points to the download page at dsk.wtf/xsniper
 ```
 
 ## Using the code

@@ -1,109 +1,13 @@
-<!doctype html>
-<!-- Download page for x sniper, meant to be served at dsk.wtf/xsniper.
-     Plain static HTML: drop this folder on any host. Download links point at
-     the latest GitHub release, so they keep working after every new release. -->
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>x sniper</title>
-<meta name="description" content="Checks whether X usernames are free. Desktop app or terminal, open source.">
-<style>
-  :root {
-    --bg: #141416; --side: #18181b; --surface: #1f1f23; --border: #2a2a2f;
-    --text: #ececee; --muted: #8e8e96;
-    --font: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font: 16px/1.55 var(--font); }
-  a { color: inherit; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-
-  header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
-  header .name { font-weight: 600; }
-  header nav { display: flex; gap: 20px; color: var(--muted); font-size: 14px; }
-  header nav a { text-decoration: none; }
-  header nav a:hover { color: var(--text); }
-
-  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: end; padding: 40px 0 0; }
-  h1 { font-size: 52px; line-height: 1.05; font-weight: 600; letter-spacing: -.01em; }
-  .lede { color: var(--muted); margin: 16px 0 28px; max-width: 30em; }
-  .hero img { width: 100%; display: block; filter: grayscale(1) brightness(.85); transition: filter 1.2s ease; }
-  .hero:has(.btn:hover) img { filter: none; } /* same trick as the app: colour on a "hit" */
-
-  .btn { display: inline-block; padding: 11px 22px; border-radius: 6px; border: 1px solid var(--border);
-         text-decoration: none; font-weight: 600; transition: background .15s; }
-  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .btn.primary:hover { background: #fff; }
-  .btn:not(.primary):hover { background: var(--surface); }
-  .small { color: var(--muted); font-size: 13px; margin-top: 10px; }
-
-  .downloads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-top: 1px solid var(--border); padding: 36px 0; }
-  .card { background: var(--side); border: 1px solid var(--border); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
-  .card h2 { font-size: 18px; font-weight: 600; }
-  .card p { color: var(--muted); font-size: 14px; flex: 1; }
-  .card .btn { align-self: start; margin-top: 8px; font-size: 14px; padding: 8px 16px; }
-
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 8px 0 48px; }
-  .facts b { display: block; font-size: 26px; font-weight: 600; }
-  .facts span { color: var(--muted); font-size: 14px; }
-
-  footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; }
-
-  @media (max-width: 760px) {
-    .hero, .downloads, .facts { grid-template-columns: 1fr; }
-    h1 { font-size: 40px; }
-  }
-</style>
+<!-- The download page is hosted at dsk.wtf/xsniper. -->
+<meta http-equiv="refresh" content="0; url=https://dsk.wtf/xsniper">
+<link rel="canonical" href="https://dsk.wtf/xsniper">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <span class="name">x sniper</span>
-    <nav>
-      <a href="#download">Download</a>
-      <a href="https://github.com/sigil-star/x-sniper">Source</a>
-    </nav>
-  </header>
-
-  <section class="hero">
-    <div>
-      <h1>Find free X usernames.</h1>
-      <p class="lede">x sniper checks handles against X's own availability check, at the pace X allows, and tells you the moment one is free. Pick from dark words, the whole dictionary, or random strings.</p>
-      <a class="btn primary" href="https://github.com/sigil-star/x-sniper/releases/latest/download/x-sniper.exe">Download for Windows</a>
-      <p class="small">Windows 10 / 11 · one file, nothing to install</p>
-    </div>
-    <img src="sniper.png" alt="">
-  </section>
-
-  <section class="downloads" id="download">
-    <div class="card">
-      <h2>Desktop app</h2>
-      <p>The window version. Paste your cookies once, press Start, leave it running.</p>
-      <a class="btn primary" href="https://github.com/sigil-star/x-sniper/releases/latest/download/x-sniper.exe">x-sniper.exe</a>
-    </div>
-    <div class="card">
-      <h2>Terminal version</h2>
-      <p>Same settings in a config file. Needs Python 3.9+; run.bat installs it if it's missing.</p>
-      <a class="btn" href="https://github.com/sigil-star/x-sniper/releases/latest/download/x-sniper-cli.zip">x-sniper-cli.zip</a>
-    </div>
-    <div class="card">
-      <h2>Source</h2>
-      <p>Everything is open: the app, the terminal script and the word lists.</p>
-      <a class="btn" href="https://github.com/sigil-star/x-sniper">View on GitHub</a>
-    </div>
-  </section>
-
-  <section class="facts">
-    <div><b>~400</b><span>names checked an hour, the most X allows one account</span></div>
-    <div><b>280k</b><span>words to pick from, plus random strings of any length</span></div>
-    <div><b>Local</b><span>your cookies stay on your computer and only go to x.com</span></div>
-  </section>
-
-  <footer>
-    <span>made by loopy</span>
-    <span><a href="https://vain.bio/1">vain.bio/1</a> · <a href="https://x.com/s_xists">x.com/s_xists</a></span>
-  </footer>
-</div>
+<p><a href="https://dsk.wtf/xsniper">dsk.wtf/xsniper</a></p>
 </body>
 </html>
