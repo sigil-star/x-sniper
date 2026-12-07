@@ -1,0 +1,105 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x sniper</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <aside class="side">
+    <button class="profile" id="profile" title="Session settings">
+      <span class="avatar"><img id="p-avatar" alt="" hidden></span>
+      <span class="who">
+        <span class="name" id="p-name">Not signed in</span>
+        <span class="handle" id="p-handle">Add a session in Settings</span>
+      </span>
+    </button>
+
+    <dl class="stats">
+      <div><dt>Checked</dt><dd id="s-checked">0</dd></div>
+      <div><dt>Free</dt><dd id="s-free">0</dd></div>
+      <div><dt>Checks left</dt><dd id="s-window">–</dd></div>
+      <div><dt>Resets in</dt><dd id="s-reset">–</dd></div>
+      <div class="wide"><dt>Queue</dt><dd id="s-queue">–</dd></div>
+    </dl>
+
+    <img id="art" src="sniper.png" alt="" draggable="false">
+  </aside>
+
+  <section class="console">
+    <nav class="tabs">
+      <button class="tab on" data-tab="feed">Feed</button>
+      <button class="tab" data-tab="hits">Hits <span id="hitcount"></span></button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
+
+    <div class="pane on" id="p-feed"><ol id="feed"></ol></div>
+
+    <div class="pane" id="p-hits">
+      <ol id="hits"></ol>
+      <button class="link" id="open-dir">Open data folder</button>
+    </div>
+
+    <div class="pane" id="p-settings">
+      <form id="settings" autocomplete="off">
+        <h3>Session</h3>
+        <div class="grid2">
+          <label>auth_token <input type="password" id="f-auth" spellcheck="false"></label>
+          <label>ct0 <input type="password" id="f-ct0" spellcheck="false"></label>
+        </div>
+        <label>Or paste all cookies as JSON
+          <textarea id="f-json" rows="3" spellcheck="false" placeholder='[{"name":"auth_token","value":"…"}, …]  or  {"auth_token":"…","ct0":"…"}'></textarea>
+        </label>
+        <p class="note" id="f-jar"></p>
+
+        <h3>Names</h3>
+        <div class="seg" id="f-source">
+          <button type="button" data-v="dark">Dark words</button>
+          <button type="button" data-v="dictionary">Dictionary</button>
+          <button type="button" data-v="random">Random</button>
+        </div>
+        <div class="grid3">
+          <label>Min length <input type="number" id="f-min" min="4" max="15"></label>
+          <label>Max length <input type="number" id="f-max" min="4" max="15"></label>
+          <label class="only-random">Characters
+            <select id="f-chars">
+              <option value="a">a–z</option>
+              <option value="a1">a–z 0–9</option>
+              <option value="a1_">a–z 0–9 _</option>
+            </select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" id="f-hitsonly"> Only show free names</label>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Save</button>
+          <button type="button" class="btn" id="f-clear">Clear session</button>
+          <span class="note" id="f-msg"></span>
+        </div>
+      </form>
+    </div>
+
+    <footer class="foot">
+      <button id="run" class="btn primary">Start</button>
+      <span id="status" class="status"></span>
+    </footer>
+  </section>
+</main>
+
+<div class="modal" id="credit">
+  <div class="card">
+    <p class="title">x sniper</p>
+    <p>made by loopy</p>
+    <div class="links">
+      <button class="link" data-credit="0">vain.bio/1</button>
+      <button class="link" data-credit="1">x.com/s_xists</button>
+    </div>
+    <button class="btn primary" id="credit-ok">k cool</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

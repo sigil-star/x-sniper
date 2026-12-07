@@ -1,0 +1,18 @@
+# your login and results: never commit these
+cookies.json
+config.json
+session.json
+hits.txt
+checked.txt
+
+# build output
+target/
+app/src-tauri/gen/
+portable/
+dist/
+
+# copied in at build time from /wordlists
+app/ui/*.tsv
+cli/*.tsv
+
+__pycache__/
