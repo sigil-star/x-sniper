@@ -29,6 +29,7 @@ import getpass
 import json
 import os
 import random
+import re
 import secrets
 import time
 import urllib.error
@@ -44,19 +45,22 @@ COOKIES = HERE / "cookies.json"
 HITS = HERE / "hits.txt"
 CHECKED = HERE / "checked.txt"
 ART = HERE / "sniper.txt"
+WEBAPP = HERE / "x.json"
 
-# The request x.com's own settings page makes. If X ships a new web build this
-# ID can change; checks then come back as "outdated" and the sniper stops.
-QUERY_ID = "1bMz-9lPrmIXrhFmXntTHw"
-CHECK_URL = f"https://x.com/i/api/graphql/{QUERY_ID}/GetUsernameAvailabilityAndSuggestions"
+# What x.com's own "change username" page sends: the web app's public token
+# (every browser has the same one, so it isn't a secret; your login is the
+# cookies) and the ID of the username query. Both live in x.com's JavaScript
+# and can change when X ships a new build. These are the values at release
+# time; when they stop working the sniper reads the current ones from x.com
+# (see XClient.refresh) and keeps them in x.json.
+DEFAULT_WEBAPP = {
+    "bearer": "AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D"
+              "1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA",
+    "query_id": "1bMz-9lPrmIXrhFmXntTHw",
+}
+OPERATION = "GetUsernameAvailabilityAndSuggestions"
 ACCOUNTS_URL = "https://x.com/i/api/1.1/account/multi/list.json"
-
-# Public token of the x.com web app. Every browser sends the same one, so it
-# isn't a secret. Your login is the cookies.
-BEARER = (
-    "Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D"
-    "1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA"
-)
+REDISCOVER_AFTER = 600  # seconds between lookups, even if checks keep failing
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0) Gecko/20100101 Firefox/150.0"
 
 DEFAULTS = {
@@ -229,13 +233,53 @@ class Outdated(Exception):
     """X changed its username check; this version needs updating."""
 
 
+def webapp_valid(w) -> bool:
+    return (isinstance(w, dict) and str(w.get("bearer", "")).startswith("A" * 21) and len(w["bearer"]) > 60
+            and 0 < len(str(w.get("query_id", ""))) < 64)
+
+
+def load_webapp() -> dict:
+    try:
+        saved = json.loads(WEBAPP.read_text(encoding="utf-8"))
+        if webapp_valid(saved):
+            return {"bearer": saved["bearer"], "query_id": saved["query_id"]}
+    except (OSError, ValueError):
+        pass
+    return dict(DEFAULT_WEBAPP)
+
+
+def discover_webapp(cookie: str) -> dict | None:
+    """Finds the token and query ID in the JavaScript x.com currently serves.
+
+    x.com/home (with your cookies, like any page view) names the main script,
+    a public file on abs.twimg.com. That script holds the token and a table of
+    queries with entries like queryId:"…",operationName:"GetUsername…".
+    """
+    def get(url: str, headers: dict) -> str:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, **headers})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.read().decode("utf-8", "replace")
+
+    try:
+        html = get("https://x.com/home", {"Cookie": cookie})
+        m = re.search(r'https://abs\.twimg\.com/responsive-web/client-web/main\.[\w.]+?\.js', html)
+        js = get(m.group(0), {}) if m else ""
+    except Exception:
+        return None
+    bearer = re.search(r"A{21}[A-Za-z0-9%]+", js)
+    query = re.search(r'queryId:"([^"]+)",operationName:"' + OPERATION + '"', js)
+    found = {"bearer": bearer.group(0) if bearer else "", "query_id": query.group(1) if query else ""}
+    return found if webapp_valid(found) else None
+
+
 class XClient:
     def __init__(self, jar: dict) -> None:
+        self.web = load_webapp()
+        self.looked_up = 0.0
         self.headers = {
             "User-Agent": UA,
             "Accept": "*/*",
             "Content-Type": "application/json",
-            "authorization": BEARER,
             "x-csrf-token": jar["ct0"],  # must match the ct0 cookie
             "x-twitter-auth-type": "OAuth2Session",
             "x-twitter-active-user": "yes",
@@ -251,9 +295,26 @@ class XClient:
         self.remaining = 100
         self.reset_at = time.time() + 900
 
+    def refresh(self) -> bool:
+        """Picks up x.com's current token and query ID. True if they changed,
+        meaning a failed request is worth trying again."""
+        if time.time() - self.looked_up < REDISCOVER_AFTER:
+            return False
+        self.looked_up = time.time()
+        found = discover_webapp(self.headers["Cookie"])
+        if not found or found == self.web:
+            return False
+        self.web = found
+        try:
+            WEBAPP.write_text(json.dumps(found, indent=2), encoding="utf-8")
+        except OSError:
+            pass  # still works this run, it just looks them up again next time
+        return True
+
     def _send(self, url: str, body: dict | None = None):
         data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(url, data=data, method="POST" if data else "GET", headers=self.headers)
+        headers = {**self.headers, "authorization": "Bearer " + self.web["bearer"]}
+        req = urllib.request.Request(url, data=data, method="POST" if data else "GET", headers=headers)
         return urllib.request.urlopen(req, timeout=25)
 
     def _read_limits(self, headers) -> None:
@@ -266,6 +327,15 @@ class XClient:
 
     def whoami(self) -> str | None:
         """@handle of the account the cookies belong to, None if X can't be reached."""
+        try:
+            return self._whoami()
+        except SessionDead:
+            # a rejected token looks the same as rejected cookies; rule that out first
+            if self.refresh():
+                return self._whoami()
+            raise
+
+    def _whoami(self) -> str | None:
         try:
             with self._send(ACCOUNTS_URL) as resp:
                 users = json.loads(resp.read().decode("utf-8", "replace")).get("users") or []
@@ -280,9 +350,20 @@ class XClient:
 
     def check(self, name: str) -> tuple[str, str]:
         """Returns (status, detail). status is free, taken, limited or error."""
-        body = {"variables": {"include_suggestions": False, "session_token": "", "username": name}, "queryId": QUERY_ID}
         try:
-            with self._send(CHECK_URL, body) as resp:
+            return self._check(name)
+        except (SessionDead, Outdated):
+            # X may have shipped a new build: pick up its values and try once more
+            if self.refresh():
+                return self._check(name)
+            raise
+
+    def _check(self, name: str) -> tuple[str, str]:
+        query_id = self.web["query_id"]
+        url = f"https://x.com/i/api/graphql/{query_id}/{OPERATION}"
+        body = {"variables": {"include_suggestions": False, "session_token": "", "username": name}, "queryId": query_id}
+        try:
+            with self._send(url, body) as resp:
                 self._read_limits(resp.headers)
                 data = json.loads(resp.read().decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:
@@ -481,7 +562,7 @@ def main() -> None:
     except SessionDead:
         screen.line(f"{RED}x{RST} X stopped accepting this session. Run with --login and paste fresh cookies.")
     except Outdated:
-        screen.line(f"{RED}x{RST} X changed how its username check works. Get the latest x sniper.")
+        screen.line(f"{RED}x{RST} X changed how its username check works and the new one couldn't be found. Get the latest x sniper.")
     except KeyboardInterrupt:
         pass
     finally:

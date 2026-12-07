@@ -34,7 +34,7 @@ try {
 $stage = Join-Path $dist "x-sniper-cli"
 Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
-Copy-Item (Join-Path $root "cli\*") $stage -Exclude "config.json", "cookies.json", "hits.txt", "checked.txt", "__pycache__"
+Copy-Item (Join-Path $root "cli\*") $stage -Exclude "config.json", "cookies.json", "x.json", "hits.txt", "checked.txt", "__pycache__"
 Copy-Item (Join-Path $root "wordlists\*.tsv") $stage
 $zip = Join-Path $dist "x-sniper-cli.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue

@@ -79,12 +79,18 @@ hour. Both versions spread the checks evenly instead of bursting, which keeps th
 session out of trouble. Running the app and the cli on the same account splits
 the same 100.
 
+## When X updates its site
+
+When X ships a new version of its site, the token and query ID x sniper uses
+can change. Both versions then read the current ones from x.com's own scripts,
+save them in `x.json` and carry on, so you don't need a new x sniper for that.
+
 ## When something goes wrong
 
 | you see | what it means |
 |---|---|
 | Session expired / X didn't accept the cookies | Log in to x.com again and copy fresh cookies. |
-| X changed how its username check works | X updated its site. Get the newest x sniper. |
+| X changed how its username check works | X updated its site and x sniper couldn't find the new check by itself. Get the newest x sniper. |
 | Rate limited, waiting for the reset | Normal. It continues by itself when the window resets. |
 | No connection to X, retrying | Your internet dropped. It retries every 30 seconds. |
 | The app says WebView2 is missing | Rare on Windows 10/11. Install it from the page that opens, then start again. |

@@ -279,7 +279,7 @@ async function run() {
     }
     if (r.status === "outdated") {
       feed("err", "X changed its username check", r.detail);
-      stop("X changed how its username check works. Get the latest x sniper.");
+      stop("X changed how its username check works and the new one couldn't be found. Get the latest x sniper.");
       return;
     }
 
