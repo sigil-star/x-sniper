@@ -139,7 +139,7 @@ function showProfile(state) {
   const p = session.profile;
   const img = $("p-avatar");
   img.hidden = !(p && p.avatar);
-  if (p && p.avatar) img.src = p.avatar;
+  if (p && p.avatar && img.getAttribute("src") !== p.avatar) img.src = p.avatar;
   $("p-name").textContent = p ? p.name || "@" + p.username : "Not signed in";
   $("p-handle").textContent =
     state === "checking" ? "Checking session…" :
@@ -336,6 +336,9 @@ function stop(message = "Stopped") {
 $("run").onclick = () => (running ? stop() : run());
 
 // ------------------------------------------------------------------ session
+
+// offline or a dead link: hide the picture so the silhouette behind it shows
+$("p-avatar").onerror = () => ($("p-avatar").hidden = true);
 
 async function verifySession() {
   if (!hasSession()) {

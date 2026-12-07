@@ -3,6 +3,8 @@ name = "x-sniper"
 version = "1.0.0"
 edition = "2021"
 description = "Checks whether X usernames are free"
+license = "MIT"
+authors = ["loopy"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

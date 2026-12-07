@@ -110,6 +110,12 @@ tools/      list builder and release packaging
 site/       download page
 ```
 
+## Using the code
+
+MIT licensed: use it, change it, build on it, ship your own version. Keep the
+[LICENSE](LICENSE) file with it and credit loopy
+([vain.bio/1](https://vain.bio/1)) somewhere people will see it.
+
 ## Fair warning
 
 Automated checking is against X's rules. Accounts that do a lot of it can get
